@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Market</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<style>
+body{background:black;color:white;font-family:Arial;}
+header{background:red;padding:15px;text-align:center;}
+.products{display:flex;flex-wrap:wrap;gap:15px;padding:20px;}
+.card{border:1px solid red;padding:10px;width:200px;}
+</style>
+</head>
+<body>
+<header>BLACK MARKET</header>
+<div class="products" id="products"></div>
+
+<script>
+const WALLET="bc1q6m5fzezpyr8z27vegs3c4t4rtzc6w7m2s07af8";
+
+fetch("http://localhost:3000/products")
+.then(r=>r.json())
+.then(data=>{
+ let c=document.getElementById("products");
+ data.forEach(p=>{
+  let d=document.createElement("div");
+  d.className="card";
+  let qr=document.createElement("canvas");
+  QRCode.toCanvas(qr,WALLET);
+
+  d.innerHTML=`
+  <img src="${p.image}" width="100%">
+  <h3>${p.name}</h3>
+  <p>$${p.usd}</p>
+  <p>₿ ${p.btc}</p>
+  <button onclick="buy('${p.name}')">BUY</button>
+  `;
+  d.appendChild(qr);
+  c.appendChild(d);
+ });
+});
+
+function buy(name){
+ fetch("http://localhost:3000/order",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({product:name})
+ });
+ alert("Order sent. Pay BTC.");
+}
+</script>
+</body>
+</html>
